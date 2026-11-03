@@ -19,6 +19,7 @@ import {
   printQrCode,
   copySvgCode,
 } from '../utils/qrRenderer';
+import { QRSkeleton } from './QRSkeleton';
 
 interface QRPreviewProps {
   form: QRFormValues;
@@ -163,16 +164,27 @@ export const QRPreview: React.FC<QRPreviewProps> = ({
         {/* Subtle grid pattern */}
         <div className="absolute inset-0 bg-[radial-gradient(#cbd5e1_1px,transparent_1px)] [background-size:16px_16px] pointer-events-none opacity-50" />
 
-        {isGenerating ? (
-          <div className="flex flex-col items-center gap-2 text-blue-600">
-            <div className="w-8 h-8 border-3 border-blue-600 border-t-transparent rounded-full animate-spin" />
-            <span className="text-xs font-medium text-slate-500">Generating vector...</span>
-          </div>
-        ) : (
-          <div
-            className="w-full h-full flex items-center justify-center relative z-10 transition-transform duration-300 group-hover:scale-[1.015] [&>svg]:w-full [&>svg]:h-full [&>svg]:max-w-full [&>svg]:max-h-full [&>svg]:object-contain"
-            dangerouslySetInnerHTML={{ __html: svgContent }}
+        {!svgContent ? (
+          <QRSkeleton
+            label={isGenerating ? 'Synthesizing Vector Matrix...' : 'Preparing Canvas...'}
+            size={form.size}
           />
+        ) : (
+          <div className="w-full h-full relative flex items-center justify-center">
+            {/* Live background processing micro badge */}
+            {isGenerating && (
+              <div className="absolute top-2 right-2 z-20 px-2.5 py-1 rounded-full bg-slate-900/85 backdrop-blur-md text-white text-[10px] font-semibold tracking-wide flex items-center gap-1.5 shadow-md border border-slate-700/50 animate-in fade-in duration-150">
+                <span className="w-1.5 h-1.5 rounded-full bg-blue-400 animate-ping" />
+                <span>Updating...</span>
+              </div>
+            )}
+            <div
+              className={`w-full h-full flex items-center justify-center relative z-10 transition-all duration-200 group-hover:scale-[1.015] [&>svg]:w-full [&>svg]:h-full [&>svg]:max-w-full [&>svg]:max-h-full [&>svg]:object-contain ${
+                isGenerating ? 'opacity-85 filter blur-[0.2px]' : 'opacity-100'
+              }`}
+              dangerouslySetInnerHTML={{ __html: svgContent }}
+            />
+          </div>
         )}
       </div>
 

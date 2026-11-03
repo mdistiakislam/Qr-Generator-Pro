@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useDeferredValue } from 'react';
 import {
   Paintbrush,
   QrCode,
@@ -66,6 +66,10 @@ export default function App() {
     return DEFAULT_FORM_VALUES;
   });
 
+  // Prioritize UI responsiveness over heavy SVG generation during rapid inputs
+  const deferredForm = useDeferredValue(form);
+  const isDeferredPending = form !== deferredForm;
+
   const [svgContent, setSvgContent] = useState<string>('');
   const [isGenerating, setIsGenerating] = useState<boolean>(true);
   const [openSection, setOpenSection] = useState<string | null>('colors');
@@ -101,32 +105,42 @@ export default function App() {
     }
   }, [savedCodes]);
 
-  // Render QR Code SVG whenever form updates
+  // Render QR Code SVG whenever deferred form updates
   useEffect(() => {
+    let isCancelled = false;
+
     if (debounceTimerRef.current) {
       clearTimeout(debounceTimerRef.current);
     }
 
     setIsGenerating(true);
+    // Prioritize UI responsiveness: batch rapid keystrokes/slider scrubbing
     debounceTimerRef.current = setTimeout(async () => {
       try {
-        const rawSvg = await generateBaseQrSvg(form, 360);
-        const completeSvg = assembleFramedSvg(rawSvg, form);
+        const rawSvg = await generateBaseQrSvg(deferredForm, 360);
+        if (isCancelled) return;
+        const completeSvg = assembleFramedSvg(rawSvg, deferredForm);
+        if (isCancelled) return;
         setSvgContent(completeSvg);
       } catch (err: any) {
-        const msg = err instanceof Error ? err.message : String(err?.message || 'Vector render notice');
-        console.warn('[QR Studio Pro] Vector generation notice:', msg);
+        if (!isCancelled) {
+          const msg = err instanceof Error ? err.message : String(err?.message || 'Vector render notice');
+          console.warn('[QR Studio Pro] Vector generation notice:', msg);
+        }
       } finally {
-        setIsGenerating(false);
+        if (!isCancelled) {
+          setIsGenerating(false);
+        }
       }
-    }, 100);
+    }, 40);
 
     return () => {
+      isCancelled = true;
       if (debounceTimerRef.current) {
         clearTimeout(debounceTimerRef.current);
       }
     };
-  }, [form]);
+  }, [deferredForm]);
 
   const updateForm = (updates: Partial<QRFormValues>) => {
     setForm((prev) => ({ ...prev, ...updates }));
@@ -364,15 +378,15 @@ export default function App() {
                 </div>
 
                 <QRPreview
-                  form={form}
+                  form={deferredForm}
                   svgContent={svgContent}
-                  isGenerating={isGenerating}
+                  isGenerating={isGenerating || isDeferredPending}
                   onSaveToLibrary={handleSaveToLibrary}
                   onDownloadSuccess={triggerDownloadCelebration}
                 />
 
                 {/* Real-Time Optical Scannability & Contrast Analysis */}
-                <RealTimeAnalysis form={form} />
+                <RealTimeAnalysis form={deferredForm} />
               </div>
             </div>
           </div>

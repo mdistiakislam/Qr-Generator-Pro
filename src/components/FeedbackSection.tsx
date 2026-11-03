@@ -115,10 +115,16 @@ export const FeedbackSection: React.FC = () => {
 
   return (
     <section className="my-10 w-full max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 relative z-10" aria-label="User Feedback and Rating">
-      <div className="bg-white/80 backdrop-blur-2xl rounded-3xl border border-white/80 p-5 sm:p-8 shadow-xl shadow-slate-200/40">
+      <div
+        className="bg-white/80 backdrop-blur-2xl rounded-3xl border border-white/80 p-5 sm:p-8 shadow-xl shadow-slate-200/40 overflow-y-auto"
+        style={{ height: '350px' }}
+      >
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           {/* Left Column: Usefulness Voting Box */}
-          <div className="lg:col-span-5 flex flex-col justify-between h-full space-y-4">
+          <div
+            className="lg:col-span-5 flex flex-col justify-between space-y-4 overflow-y-auto"
+            style={{ height: '300px' }}
+          >
             <div>
               <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-50 border border-blue-200/80 text-[11px] font-bold text-blue-700 mb-2.5">
                 <Sparkles className="w-3.5 h-3.5 text-amber-500 fill-amber-400" />
@@ -196,7 +202,10 @@ export const FeedbackSection: React.FC = () => {
           </div>
 
           {/* Right Column: User Feedback & Support Form */}
-          <div className="lg:col-span-7 bg-slate-50/80 p-5 sm:p-6 rounded-2xl border border-slate-200/80">
+          <div
+            className="lg:col-span-7 bg-slate-50/80 p-5 sm:p-6 rounded-2xl border border-slate-200/80 overflow-y-auto"
+            style={{ height: '300px', width: '658.5px', maxWidth: '100%' }}
+          >
             <div className="flex items-center gap-2.5 mb-3">
               <div className="w-8 h-8 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center">
                 <MessageSquareHeart className="w-4 h-4" />

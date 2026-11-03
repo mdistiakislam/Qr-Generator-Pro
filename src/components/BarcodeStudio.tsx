@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useDeferredValue } from 'react';
 import {
   Barcode,
   Download,
@@ -39,14 +39,17 @@ const BARCODE_FORMATS: { id: BarcodeFormat; name: string; example: string; desc:
 
 export const BarcodeStudio: React.FC<BarcodeStudioProps> = ({ onSaveToLibrary, onDownloadSuccess }) => {
   const [form, setForm] = useState<BarcodeFormValues>(DEFAULT_BARCODE_VALUES);
+  const deferredForm = useDeferredValue(form);
+  const isDeferredPending = form !== deferredForm;
+
   const [svgContent, setSvgContent] = useState<string>('');
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [savedSuccess, setSavedSuccess] = useState(false);
 
-  // Update SVG whenever form changes
+  // Update SVG whenever deferred form changes
   useEffect(() => {
-    const { svgString, error } = renderBarcodeSvg(form);
+    const { svgString, error } = renderBarcodeSvg(deferredForm);
     if (error) {
       setErrorMessage(error);
       setSvgContent('');
@@ -54,7 +57,7 @@ export const BarcodeStudio: React.FC<BarcodeStudioProps> = ({ onSaveToLibrary, o
       setErrorMessage(null);
       setSvgContent(svgString);
     }
-  }, [form]);
+  }, [deferredForm]);
 
   const showToast = (msg: string) => {
     setToastMessage(msg);
@@ -338,18 +341,33 @@ export const BarcodeStudio: React.FC<BarcodeStudioProps> = ({ onSaveToLibrary, o
           <h3 className="text-sm font-bold text-slate-800 mb-3">Live Barcode Preview</h3>
 
           {/* Barcode Render Area */}
-          <div className="min-h-[160px] sm:min-h-[180px] p-3 sm:p-4 bg-slate-50/80 rounded-xl border border-slate-200/80 flex items-center justify-center overflow-x-auto shadow-inner w-full max-w-full">
+          <div className="min-h-[160px] sm:min-h-[180px] p-3 sm:p-4 bg-slate-50/80 rounded-xl border border-slate-200/80 flex items-center justify-center overflow-x-auto shadow-inner w-full max-w-full relative">
             {errorMessage ? (
               <div className="text-center p-3 text-rose-600">
                 <AlertTriangle className="w-8 h-8 mx-auto mb-2 text-rose-500" />
                 <p className="text-xs font-semibold">{errorMessage}</p>
               </div>
             ) : svgContent ? (
-              <div
-                className="w-full flex items-center justify-center [&>svg]:max-w-full [&>svg]:h-auto overflow-x-auto"
-                dangerouslySetInnerHTML={{ __html: svgContent }}
-              />
-            ) : null}
+              <div className="w-full flex items-center justify-center relative">
+                {isDeferredPending && (
+                  <div className="absolute -top-1 right-0 z-10 px-2 py-0.5 rounded-full bg-slate-900/80 text-white text-[10px] font-semibold flex items-center gap-1.5 shadow-sm">
+                    <span className="w-1.5 h-1.5 rounded-full bg-blue-400 animate-pulse" />
+                    <span>Rendering...</span>
+                  </div>
+                )}
+                <div
+                  className={`w-full flex items-center justify-center [&>svg]:max-w-full [&>svg]:h-auto overflow-x-auto transition-opacity duration-150 ${
+                    isDeferredPending ? 'opacity-80' : 'opacity-100'
+                  }`}
+                  dangerouslySetInnerHTML={{ __html: svgContent }}
+                />
+              </div>
+            ) : (
+              <div className="w-full max-w-xs py-8 px-4 flex flex-col items-center justify-center gap-2">
+                <div className="w-full h-16 bg-slate-200/80 rounded-lg animate-pulse" />
+                <span className="text-[11px] font-medium text-slate-400">Rendering barcode vector...</span>
+              </div>
+            )}
           </div>
 
           {/* Save Button */}

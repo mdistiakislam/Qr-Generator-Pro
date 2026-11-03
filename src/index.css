@@ -43,6 +43,19 @@
     }
   }
 
+  @keyframes shimmerSlide {
+    0% {
+      transform: translateX(-100%);
+    }
+    100% {
+      transform: translateX(150%);
+    }
+  }
+
+  .animate-shimmer-slide {
+    animation: shimmerSlide 1.8s ease-in-out infinite;
+  }
+
   .animate-float-slow {
     animation: floatSlow 18s ease-in-out infinite;
   }
