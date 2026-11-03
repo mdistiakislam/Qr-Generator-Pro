@@ -67,18 +67,21 @@ export const FeedbackSection: React.FC = () => {
 
   const handleSendFeedback = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!feedbackText.trim()) return;
+    const cleanText = feedbackText.trim().slice(0, 2000).replace(/<[^>]*>/g, '');
+    const cleanEmail = userEmail.trim().slice(0, 120).replace(/<[^>]*>/g, '');
+    if (!cleanText) return;
 
-    // Save locally
+    // Save locally with array validation
     try {
-      const existing = JSON.parse(localStorage.getItem('qr_user_feedback_list') || '[]');
+      const parsed = JSON.parse(localStorage.getItem('qr_user_feedback_list') || '[]');
+      const existing = Array.isArray(parsed) ? parsed : [];
       existing.push({
         category: feedbackCategory,
-        text: feedbackText,
-        email: userEmail,
+        text: cleanText,
+        email: cleanEmail,
         date: new Date().toISOString(),
       });
-      localStorage.setItem('qr_user_feedback_list', JSON.stringify(existing));
+      localStorage.setItem('qr_user_feedback_list', JSON.stringify(existing.slice(-100)));
     } catch {
       // ignore
     }
@@ -86,7 +89,7 @@ export const FeedbackSection: React.FC = () => {
     // Trigger mailto link in background for developer notification
     const subject = encodeURIComponent(`[QR Studio Pro Feedback] ${feedbackCategory}`);
     const body = encodeURIComponent(
-      `Category: ${feedbackCategory}\nFrom: ${userEmail || 'Anonymous User'}\n\nFeedback:\n${feedbackText}`
+      `Category: ${feedbackCategory}\nFrom: ${cleanEmail || 'Anonymous User'}\n\nFeedback:\n${cleanText}`
     );
     const mailtoUrl = `mailto:iforistiak@gmail.com?subject=${subject}&body=${body}`;
 

@@ -140,6 +140,7 @@ window.addEventListener('unhandledrejection', (event) => {
 
 const rootElement = document.getElementById('root');
 if (rootElement) {
+  (window as any).__QR_APP_MOUNTED__ = true;
   createRoot(rootElement).render(
     <ErrorBoundary>
       <App />

@@ -9,9 +9,17 @@
     <meta property="og:description" content="Professional QR code generator with custom styling, dot patterns, eye markers, frames, logos, batch processing, and vector SVG, PNG, PDF export." />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
+    <!-- Content Security Policy & Security Meta Tags -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'self' 'unsafe-inline' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; connect-src 'self' data: blob: https:; frame-src 'self' blob:; object-src 'none'; base-uri 'self';" />
+    <meta http-equiv="X-Content-Type-Options" content="nosniff" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Inter:wght@300;400;500;600;700;800&family=Montserrat:wght@400;600;700;800&family=Oswald:wght@500;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Inter:wght@300;400;500;600;700;800&family=Montserrat:wght@400;600;700;800&family=Oswald:wght@500;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+    <noscript>
+      <link href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Inter:wght@300;400;500;600;700;800&family=Montserrat:wght@400;600;700;800&family=Oswald:wght@500;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+    </noscript>
   </head>
   <body class="overflow-x-hidden w-full max-w-full min-h-screen antialiased bg-slate-50 text-slate-900">
     <div id="root" class="w-full max-w-full overflow-x-hidden min-h-screen">
@@ -32,13 +40,20 @@
           QR Studio<span style="color:#2563eb;">Pro</span>
         </div>
         <div style="display:flex;align-items:center;gap:10px;font-size:12px;color:#475569;font-weight:600;margin-bottom:16px;">
-          <div style="width:14px;height:14px;border:2.5px solid #2563eb;border-top-color:transparent;border-radius:50%;animation:spin 0.7s linear infinite;"></div>
-          <span>Loading Vector Engines & Studio...</span>
+          <div id="preloader-spinner" style="width:14px;height:14px;border:2.5px solid #2563eb;border-top-color:transparent;border-radius:50%;animation:spin 0.7s linear infinite;"></div>
+          <span id="preloader-status-text">Loading Vector Engines & Studio...</span>
         </div>
-        <div style="width:160px;height:4px;background:#e2e8f0;border-radius:999px;overflow:hidden;margin-bottom:18px;">
+        <div id="preloader-bar-wrap" style="width:160px;height:4px;background:#e2e8f0;border-radius:999px;overflow:hidden;margin-bottom:18px;">
           <div style="width:50%;height:100%;background:linear-gradient(90deg,#2563eb,#6366f1);border-radius:999px;animation:progress 1.2s ease-in-out infinite;"></div>
         </div>
-        <div style="font-size:11px;color:#94a3b8;font-weight:600;letter-spacing:0.02em;">Develop and Deployed by MD ISTIAK ISLAM</div>
+        <div style="font-size:11px;color:#94a3b8;font-weight:600;letter-spacing:0.02em;margin-bottom:12px;">Develop and Deployed by MD ISTIAK ISLAM</div>
+        
+        <div id="preloader-fallback-actions" style="display:none;margin-top:8px;">
+          <button onclick="window.location.reload()" style="padding:7px 16px;border-radius:10px;background:#2563eb;color:#ffffff;font-size:11px;font-weight:600;border:none;cursor:pointer;box-shadow:0 4px 12px rgba(37,99,235,0.3);">
+            Reload Studio
+          </button>
+        </div>
+
         <style>
           @keyframes spin{to{transform:rotate(360deg)}}
           @keyframes pulse{0%,100%{opacity:0.35}50%{opacity:0.65}}
@@ -46,7 +61,35 @@
         </style>
       </div>
     </div>
-    <script type="module" src="/src/main.tsx"></script>
+    
+    <!-- Instant Fail-safe Script to Prevent Indefinite Preloader Hang -->
+    <script>
+      (function() {
+        var timer = setTimeout(function() {
+          if (!window.__QR_APP_MOUNTED__) {
+            var statusEl = document.getElementById('preloader-status-text');
+            var actionsEl = document.getElementById('preloader-fallback-actions');
+            if (statusEl) {
+              statusEl.innerText = 'Initializing components...';
+            }
+            if (actionsEl) {
+              actionsEl.style.display = 'block';
+            }
+          }
+        }, 3200);
+
+        window.addEventListener('error', function(e) {
+          if (!window.__QR_APP_MOUNTED__) {
+            var actionsEl = document.getElementById('preloader-fallback-actions');
+            var statusEl = document.getElementById('preloader-status-text');
+            if (actionsEl) actionsEl.style.display = 'block';
+            if (statusEl) statusEl.innerText = 'Click below to refresh studio:';
+          }
+        });
+      })();
+    </script>
+
+    <script type="module" src="./src/main.tsx"></script>
   </body>
 </html>
 

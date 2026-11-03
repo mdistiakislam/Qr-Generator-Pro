@@ -163,7 +163,8 @@ export const SavedDashboard: React.FC<SavedDashboardProps> = ({
                   <button
                     type="button"
                     onClick={() => {
-                      const filename = `${item.title.toLowerCase().replace(/[^a-z0-9]/g, '-')}.svg`;
+                      const baseName = item.title.toLowerCase().replace(/[^a-z0-9]/g, '-').replace(/^-+|-+$/g, '') || 'qrcode';
+                      const filename = `${baseName}.svg`;
                       exportSvgFile(item.previewSvg, filename);
                       onDownloadSuccess?.({
                         filename,
@@ -181,7 +182,8 @@ export const SavedDashboard: React.FC<SavedDashboardProps> = ({
                   <button
                     type="button"
                     onClick={() => {
-                      const filename = `${item.title.toLowerCase().replace(/[^a-z0-9]/g, '-')}.png`;
+                      const baseName = item.title.toLowerCase().replace(/[^a-z0-9]/g, '-').replace(/^-+|-+$/g, '') || 'qrcode';
+                      const filename = `${baseName}.png`;
                       exportPngFile(
                         item.previewSvg,
                         item.config.size || 1000,
@@ -203,7 +205,8 @@ export const SavedDashboard: React.FC<SavedDashboardProps> = ({
                   <button
                     type="button"
                     onClick={() => {
-                      const filename = `${item.title.toLowerCase().replace(/[^a-z0-9]/g, '-')}.pdf`;
+                      const baseName = item.title.toLowerCase().replace(/[^a-z0-9]/g, '-').replace(/^-+|-+$/g, '') || 'qrcode';
+                      const filename = `${baseName}.pdf`;
                       exportPdfFile(
                         item.previewSvg,
                         item.title,

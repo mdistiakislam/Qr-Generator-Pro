@@ -5,6 +5,10 @@ export function generateQRPayload(form: QRFormValues): string {
     case 'link': {
       let url = form.url.trim();
       if (!url) return 'https://example.com';
+      // Security hardening: neutralize dangerous pseudo-protocols
+      if (/^(javascript|vbscript|data:text\/html):/i.test(url)) {
+        return 'https://example.com';
+      }
       if (!/^https?:\/\//i.test(url)) {
         url = 'https://' + url;
       }

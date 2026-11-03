@@ -13,6 +13,20 @@ const distDir = path.join(__dirname, 'dist');
 const distIndex = path.join(distDir, 'index.html');
 const rootIndex = path.join(__dirname, 'index.html');
 
+// Security headers middleware
+app.use((req, res, next) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Frame-Options', 'SAMEORIGIN');
+  res.setHeader('X-XSS-Protection', '1; mode=block');
+  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+  res.setHeader(
+    'Content-Security-Policy',
+    "default-src 'self' data: blob:; script-src 'self' 'unsafe-inline' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; connect-src 'self' data: blob: https:; frame-src 'self' blob:; object-src 'none'; base-uri 'self';"
+  );
+  next();
+});
+
 // Serve static assets from dist
 app.use(express.static(distDir));
 
