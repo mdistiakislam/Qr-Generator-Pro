@@ -115,3 +115,9 @@ It combines an **animated glassmorphic UI**, **real-time optical scannability an
 ## 📄 License
 
 This project is licensed under the **Apache-2.0 License**. See the LICENSE file for details.
+
+---
+
+## 🔗 Live Demo
+
+Try it live: https://mdistiakislam.github.io/Qr-Generator-Pro/
